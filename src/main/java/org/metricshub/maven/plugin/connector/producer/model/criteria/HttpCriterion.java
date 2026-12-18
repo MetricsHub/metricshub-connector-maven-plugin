@@ -101,6 +101,15 @@ public class HttpCriterion extends AbstractCriterion {
 	}
 
 	/**
+	 * Tells whether a success of this criterion proves that the configured credentials are accepted.
+	 *
+	 * @return The {@code authenticationCheck} value of the criterion, {@code false} if not present.
+	 */
+	public boolean isAuthenticationCheck() {
+		return criterion.path("authenticationCheck").asBoolean(false);
+	}
+
+	/**
 	 * Produces the HTTP criterion as a list item.
 	 *
 	 * @param sink The sink to write to.
@@ -175,6 +184,12 @@ public class HttpCriterion extends AbstractCriterion {
 					String.format("The entire response (header + body) contains: <code>%s</code> (regex)", expectedResult)
 				);
 			}
+			sink.listItem_();
+		}
+
+		if (isAuthenticationCheck()) {
+			sink.listItem();
+			sink.rawText("A success proves that the configured credentials are accepted (<code>authenticationCheck</code>).");
 			sink.listItem_();
 		}
 		sink.list_();
