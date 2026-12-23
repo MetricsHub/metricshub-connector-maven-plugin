@@ -85,8 +85,9 @@ public class ConnectorPageProducer {
 		final ConnectorJsonNodeReader connectorJsonNodeReader = new ConnectorJsonNodeReader(connector);
 		final String displayName = connectorJsonNodeReader.getDisplayName();
 
-		final ConnectorInformation information = ConnectorInformation.parse(
-			connectorJsonNodeReader.getInformationOrDefault("N/A")
+		final String information = connectorJsonNodeReader.getInformationOrDefault("N/A");
+		final ConnectorDocumentation documentation = ConnectorDocumentation.parse(
+			connectorJsonNodeReader.getDocumentationOrDefault(information)
 		);
 
 		// Create the head element of the page
@@ -96,7 +97,7 @@ public class ConnectorPageProducer {
 		sink.title_();
 		final SinkEventAttributeSet descriptionAttributes = new SinkEventAttributeSet();
 		descriptionAttributes.addAttribute("name", "description");
-		descriptionAttributes.addAttribute("content", information.description());
+		descriptionAttributes.addAttribute("content", information);
 		sink.unknown("meta", new Object[] { HtmlMarkup.TAG_TYPE_SIMPLE }, descriptionAttributes);
 		sink.head_();
 
@@ -115,7 +116,7 @@ public class ConnectorPageProducer {
 		sink.text(displayName);
 		sink.sectionTitle1_();
 
-		sink.rawText(information.lead());
+		sink.rawText(documentation.lead());
 
 		produceSupersedesContent(sink, supersededMap, connectorJsonNodeReader);
 
@@ -149,7 +150,7 @@ public class ConnectorPageProducer {
 		}
 
 		// What the connector monitors, requires, etc.
-		sink.rawText(information.sections());
+		sink.rawText(documentation.sections());
 
 		// Target
 		sink.section2();

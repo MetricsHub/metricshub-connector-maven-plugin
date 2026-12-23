@@ -20,10 +20,6 @@ package org.metricshub.maven.plugin.connector.producer;
  * ╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱
  */
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -38,28 +34,16 @@ import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
 /**
- * Information of a connector: a Markdown document, with the short description of the connector in its front matter.
- * A text without front matter is both the short description and the document.
+ * Documentation of a connector, from its Markdown file.
  *
- * @param description The short description, on one line
- * @param lead        The HTML of the text above the first level-2 heading
- * @param sections    The HTML of the rest of the document
+ * @param lead     The HTML of the text above the first level-2 heading
+ * @param sections The HTML of the rest of the document
  */
-public record ConnectorInformation(String description, String lead, String sections) {
+public record ConnectorDocumentation(String lead, String sections) {
 	/**
-	 * The YAML front matter of a Markdown document
+	 * Link to the Markdown file of another connector: <code>[Linux System](../../system/Linux/Linux.md)</code>
 	 */
-	private static final Pattern FRONT_MATTER_PATTERN = Pattern.compile(
-		"^---\\R(.*?)^---$",
-		Pattern.DOTALL | Pattern.MULTILINE
-	);
-
-	/**
-	 * Link to the page of another connector: <code>[Linux System](Linux.md)</code>
-	 */
-	private static final Pattern CONNECTOR_LINK_PATTERN = Pattern.compile("([\\w-]+)\\.md");
-
-	private static final ObjectMapper YAML_MAPPER = new ObjectMapper(new YAMLFactory());
+	private static final Pattern CONNECTOR_LINK_PATTERN = Pattern.compile("(?:[\\w.-]+/)*([\\w-]+)\\.md");
 
 	private static final List<Extension> EXTENSIONS = List.of(TablesExtension.create());
 
@@ -68,26 +52,12 @@ public record ConnectorInformation(String description, String lead, String secti
 	private static final HtmlRenderer RENDERER = HtmlRenderer.builder().extensions(EXTENSIONS).escapeHtml(true).build();
 
 	/**
-	 * Parses the information of a connector.
+	 * Parses the documentation of a connector.
 	 *
-	 * @param information The <em>information</em> property of the connector
-	 * @return a new {@link ConnectorInformation}
+	 * @param markdown The Markdown text
+	 * @return a new {@link ConnectorDocumentation}
 	 */
-	public static ConnectorInformation parse(final String information) {
-		String markdown = information.trim();
-		String description = null;
-
-		final Matcher matcher = FRONT_MATTER_PATTERN.matcher(markdown);
-		if (matcher.lookingAt()) {
-			try {
-				final JsonNode frontMatter = YAML_MAPPER.readTree(matcher.group(1));
-				description = JsonNodeHelper.nonNullTextOrDefault(frontMatter.get("description"), null);
-			} catch (JsonProcessingException e) {
-				throw new IllegalArgumentException("Invalid front matter in the information of the connector.", e);
-			}
-			markdown = markdown.substring(matcher.end()).trim();
-		}
-
+	public static ConnectorDocumentation parse(final String markdown) {
 		final Node document = PARSER.parse(markdown);
 		document.accept(new ConnectorLinkVisitor());
 
@@ -100,11 +70,7 @@ public record ConnectorInformation(String description, String lead, String secti
 			node = next;
 		}
 
-		return new ConnectorInformation(
-			(description != null ? description : markdown).replaceAll("\\s+", " ").trim(),
-			RENDERER.render(lead),
-			RENDERER.render(document)
-		);
+		return new ConnectorDocumentation(RENDERER.render(lead), RENDERER.render(document));
 	}
 
 	/**

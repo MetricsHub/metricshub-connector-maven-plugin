@@ -5,22 +5,7 @@ connector:
   displayName: Windows - DiskPart
   platforms: Microsoft Windows
   reliesOn: The DISKPART.EXE command-line utility
-  information: |
-    ---
-    description: "Monitor Windows disks: \"software\" RAID & volumes with DISKPART."
-    ---
-
-    Monitors the **software RAID volumes** of Windows, see also [Storage Spaces](WinStorageSpaces.md).
-
-    ## What is monitored
-
-    | Object | Checks |
-    | --- | --- |
-    | Volume | Status & <size> |
-
-    ```
-    diskpart /s {script}
-    ```
+  information: "Monitor Windows disks: \"software\" RAID & volumes with DISKPART."
   version: 1.0
   detection:
     appliesTo:
