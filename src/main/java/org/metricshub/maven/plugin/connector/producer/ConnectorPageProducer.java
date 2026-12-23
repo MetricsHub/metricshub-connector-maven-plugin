@@ -33,7 +33,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import lombok.Builder;
+import org.apache.maven.doxia.markup.HtmlMarkup;
 import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 import org.apache.maven.plugin.logging.Log;
 import org.metricshub.maven.plugin.connector.ConnectorsDirectoryReport;
 import org.metricshub.maven.plugin.connector.Constants;
@@ -83,11 +85,19 @@ public class ConnectorPageProducer {
 		final ConnectorJsonNodeReader connectorJsonNodeReader = new ConnectorJsonNodeReader(connector);
 		final String displayName = connectorJsonNodeReader.getDisplayName();
 
+		final ConnectorInformation information = ConnectorInformation.parse(
+			connectorJsonNodeReader.getInformationOrDefault("N/A")
+		);
+
 		// Create the head element of the page
 		sink.head();
 		sink.title();
 		sink.text(displayName);
 		sink.title_();
+		final SinkEventAttributeSet descriptionAttributes = new SinkEventAttributeSet();
+		descriptionAttributes.addAttribute("name", "description");
+		descriptionAttributes.addAttribute("content", information.description());
+		sink.unknown("meta", new Object[] { HtmlMarkup.TAG_TYPE_SIMPLE }, descriptionAttributes);
 		sink.head_();
 
 		sink.body();
@@ -105,15 +115,7 @@ public class ConnectorPageProducer {
 		sink.text(displayName);
 		sink.sectionTitle1_();
 
-		// Description
-		sink.section2();
-		sink.sectionTitle2();
-		sink.text("Description");
-		sink.sectionTitle2_();
-
-		sink.paragraph();
-		sink.text(connectorJsonNodeReader.getInformationOrDefault("N/A"));
-		sink.paragraph_();
+		sink.rawText(information.lead());
 
 		produceSupersedesContent(sink, supersededMap, connectorJsonNodeReader);
 
@@ -146,8 +148,8 @@ public class ConnectorPageProducer {
 			sink.paragraph_();
 		}
 
-		// End of the second heading element
-		sink.section2_();
+		// What the connector monitors, requires, etc.
+		sink.rawText(information.sections());
 
 		// Target
 		sink.section2();
