@@ -9,7 +9,7 @@
 
 	<groupId>org.metricshub.maven</groupId>
 	<artifactId>metricshub-connector-maven-plugin</artifactId>
-	<version>1.0.18-SNAPSHOT</version>
+	<version>1.0.19-SNAPSHOT</version>
 
 	<packaging>maven-plugin</packaging>
 
@@ -84,7 +84,7 @@
 
 		<!-- Reproducible Build -->
 		<!-- See https://maven.apache.org/guides/mini/guide-reproducible-builds.html -->
-		<project.build.outputTimestamp>2026-12-21T14:12:36Z</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-12-23T23:22:12Z</project.build.outputTimestamp>
 	</properties>
 
 	<dependencyManagement>
