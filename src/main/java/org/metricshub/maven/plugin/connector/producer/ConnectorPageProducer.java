@@ -64,6 +64,7 @@ public class ConnectorPageProducer {
 	private final JsonNode connector;
 	private final Log logger;
 	private final Doxia doxia;
+	private final Set<String> connectorIds;
 	private String connectorDirectory;
 
 	/**
@@ -87,6 +88,7 @@ public class ConnectorPageProducer {
 		Objects.requireNonNull(sink, () -> "sink cannot be null.");
 		Objects.requireNonNull(logger, () -> "logger cannot be null.");
 		Objects.requireNonNull(doxia, () -> "doxia cannot be null.");
+		Objects.requireNonNull(connectorIds, () -> "connectorIds cannot be null.");
 
 		logger.debug("Generating " + SinkHelper.buildPageFilename(connectorId));
 
@@ -135,7 +137,7 @@ public class ConnectorPageProducer {
 				doxia.parse(
 					new StringReader(documentation),
 					"markdown",
-					new ConnectorDocumentationSink(sink, summaryProducer),
+					new ConnectorDocumentationSink(sink, connectorIds, summaryProducer),
 					connectorId + ".md"
 				);
 			} catch (ParserNotFoundException | ParseException e) {

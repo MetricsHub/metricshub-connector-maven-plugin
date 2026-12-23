@@ -21,6 +21,7 @@ package org.metricshub.maven.plugin.connector.producer;
  */
 
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.maven.doxia.sink.Sink;
@@ -41,6 +42,8 @@ class ConnectorDocumentationSink extends SinkWrapper {
 
 	private final Sink pageSink;
 
+	private final Set<String> connectorIds;
+
 	/**
 	 * What to insert between the introduction and the first section
 	 */
@@ -48,11 +51,13 @@ class ConnectorDocumentationSink extends SinkWrapper {
 
 	/**
 	 * @param pageSink          The sink of the page, in its level-1 section
+	 * @param connectorIds      The identifiers of the connectors that have a page
 	 * @param afterIntroduction Produces what comes after the introduction, before the first level-2 heading
 	 */
-	ConnectorDocumentationSink(final Sink pageSink, final Runnable afterIntroduction) {
+	ConnectorDocumentationSink(final Sink pageSink, final Set<String> connectorIds, final Runnable afterIntroduction) {
 		super(pageSink);
 		this.pageSink = pageSink;
+		this.connectorIds = connectorIds;
 		this.afterIntroduction = afterIntroduction;
 	}
 
@@ -96,7 +101,7 @@ class ConnectorDocumentationSink extends SinkWrapper {
 	@Override
 	public void link(final String name, final SinkEventAttributes attributes) {
 		final Matcher matcher = CONNECTOR_LINK_PATTERN.matcher(name);
-		if (matcher.matches()) {
+		if (matcher.matches() && connectorIds.contains(matcher.group(1))) {
 			super.link(
 				SinkHelper.buildPageFilename(matcher.group(1)) + Objects.requireNonNullElse(matcher.group(2), ""),
 				attributes

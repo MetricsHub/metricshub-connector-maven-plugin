@@ -199,6 +199,7 @@ public class ConnectorsDirectoryReport extends AbstractConnectorReport {
 				.withConnector(connectorEntry.getValue())
 				.withLogger(logger)
 				.withDoxia(doxia)
+				.withConnectorIds(connectors.keySet())
 				.build()
 				.produce(sink, supersededMap, enterpriseConnectorIds);
 		}
