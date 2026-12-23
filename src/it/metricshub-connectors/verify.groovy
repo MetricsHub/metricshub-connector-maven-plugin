@@ -385,8 +385,9 @@ htmlText = new File(basedir, "target/site/connectors/diskpart.html").text
 assert htmlText =~ /<meta name="description" content="Monitor Windows disks: &quot;software&quot; RAID &amp; volumes with DISKPART\."/ : "DiskPart: The short description must be the meta description of the page"
 assert htmlText.indexOf("<strong>software RAID volumes</strong>") > -1 : "DiskPart: Markdown must be rendered"
 assert htmlText.indexOf('<a href="winstoragespaces.html">Storage Spaces</a>') > -1 : "DiskPart: The links to the other connectors must lead to their page"
+assert htmlText.indexOf('<a href="winstoragespaces.html#metrics">its metrics</a>') > -1 : "DiskPart: The links to a section of another connector must keep the section"
 assert htmlText.indexOf('<h2 id="what-is-monitored">') > -1 : "DiskPart: The headings of the document must be sections of the page"
-assert htmlText.indexOf("Status &amp; &lt;size&gt;") > -1 : "DiskPart: Tables must be rendered, with their text escaped"
+assert htmlText.indexOf("Status &amp; <code>&lt;size&gt;</code>") > -1 : "DiskPart: Tables must be rendered, with their text escaped"
 assert htmlText.indexOf("diskpart /s {script}") > -1 : "DiskPart: Code blocks must be rendered"
 
 // No Markdown file

@@ -115,11 +115,10 @@ public class ConnectorJsonNodeReader {
 	/**
 	 * Retrieves the Markdown documentation of the connector, if available.
 	 *
-	 * @param defaultValue The default value to return if the connector has no Markdown file.
-	 * @return The contents of the Markdown file of the connector, or the specified default value.
+	 * @return The contents of the Markdown file of the connector, or <code>null</code> if there is no such file.
 	 */
-	public String getDocumentationOrDefault(final String defaultValue) {
-		return JsonNodeHelper.nonNullTextOrDefault(connector.get("documentation"), defaultValue);
+	public String getDocumentation() {
+		return JsonNodeHelper.nonNullTextOrDefault(connector.get("documentation"), null);
 	}
 
 	/**

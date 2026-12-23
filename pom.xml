@@ -158,16 +158,20 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- Markdown -->
+		<!-- @Inject, provided by Maven -->
 		<dependency>
-			<groupId>org.commonmark</groupId>
-			<artifactId>commonmark</artifactId>
-			<version>0.33.0</version>
+			<groupId>javax.inject</groupId>
+			<artifactId>javax.inject</artifactId>
+			<version>1</version>
+			<scope>provided</scope>
 		</dependency>
+
+		<!-- Markdown parser of Doxia, in the version of the other Doxia modules, which come with maven-reporting-impl -->
 		<dependency>
-			<groupId>org.commonmark</groupId>
-			<artifactId>commonmark-ext-gfm-tables</artifactId>
-			<version>0.33.0</version>
+			<groupId>org.apache.maven.doxia</groupId>
+			<artifactId>doxia-module-markdown</artifactId>
+			<version>2.0.0</version>
+			<scope>runtime</scope>
 		</dependency>
 
 		<!-- Jackson -->

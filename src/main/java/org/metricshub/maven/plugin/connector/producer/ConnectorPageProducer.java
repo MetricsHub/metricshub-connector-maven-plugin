@@ -21,6 +21,7 @@ package org.metricshub.maven.plugin.connector.producer;
  */
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.io.StringReader;
 import java.text.ChoiceFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,10 +34,14 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import lombok.Builder;
+import org.apache.maven.doxia.Doxia;
 import org.apache.maven.doxia.markup.HtmlMarkup;
+import org.apache.maven.doxia.parser.ParseException;
+import org.apache.maven.doxia.parser.manager.ParserNotFoundException;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 import org.apache.maven.plugin.logging.Log;
+import org.apache.maven.reporting.MavenReportException;
 import org.metricshub.maven.plugin.connector.ConnectorsDirectoryReport;
 import org.metricshub.maven.plugin.connector.Constants;
 import org.metricshub.maven.plugin.connector.producer.model.common.ConnectorDefaultVariable;
@@ -58,6 +63,7 @@ public class ConnectorPageProducer {
 	private final String connectorId;
 	private final JsonNode connector;
 	private final Log logger;
+	private final Doxia doxia;
 	private String connectorDirectory;
 
 	/**
@@ -68,17 +74,19 @@ public class ConnectorPageProducer {
 	 * @param sink                   The sink used for generating content.
 	 * @param supersededMap          Map of superseded connectors.
 	 * @param enterpriseConnectorIds List of IDs for enterprise connectors.
+	 * @throws MavenReportException If the documentation of the connector cannot be parsed.
 	 */
 	public void produce(
 		final Sink sink,
 		final Map<String, List<String>> supersededMap,
 		final List<String> enterpriseConnectorIds
-	) {
+	) throws MavenReportException {
 		Objects.requireNonNull(connectorId, () -> "connectorId cannot be null.");
 		Objects.requireNonNull(connector, () -> "connector cannot be null.");
 		Objects.requireNonNull(supersededMap, () -> "supersededMap cannot be null.");
 		Objects.requireNonNull(sink, () -> "sink cannot be null.");
 		Objects.requireNonNull(logger, () -> "logger cannot be null.");
+		Objects.requireNonNull(doxia, () -> "doxia cannot be null.");
 
 		logger.debug("Generating " + SinkHelper.buildPageFilename(connectorId));
 
@@ -86,9 +94,6 @@ public class ConnectorPageProducer {
 		final String displayName = connectorJsonNodeReader.getDisplayName();
 
 		final String information = connectorJsonNodeReader.getInformationOrDefault("N/A");
-		final ConnectorDocumentation documentation = ConnectorDocumentation.parse(
-			connectorJsonNodeReader.getDocumentationOrDefault(information)
-		);
 
 		// Create the head element of the page
 		sink.head();
@@ -116,41 +121,27 @@ public class ConnectorPageProducer {
 		sink.text(displayName);
 		sink.sectionTitle1_();
 
-		sink.rawText(documentation.lead());
-
-		produceSupersedesContent(sink, supersededMap, connectorJsonNodeReader);
-
-		// Display the connector tags
-		final List<String> connectorTags = connectorJsonNodeReader.getTags();
-		sink.paragraph();
-		connectorTags
-			.stream()
-			.sorted(String.CASE_INSENSITIVE_ORDER)
-			.collect(Collectors.toCollection(LinkedHashSet::new))
-			.forEach(tag ->
-				sink.rawText(
-					SinkHelper.bootstrapLabel(
-						SinkHelper.hyperlinkRef(
-							String.format("%s/%s.html", Constants.TAG_SUBDIRECTORY_NAME, tag.toLowerCase().replace(" ", "-")),
-							tag
-						),
-						"metricshub-tag"
-					)
-				)
-			);
-		sink.paragraph_();
-
-		// The GitHub link will be generated only for community connectors
-		if (!enterpriseConnectorIds.contains(connectorId)) {
-			connectorDirectory = connectorJsonNodeReader.getRelativePath().replace("\\", "/");
-			// Add a link to the connector source.
+		// Documentation, with the generated summary of the connector after the introduction
+		final Runnable summaryProducer = () ->
+			produceSummaryContent(sink, supersededMap, enterpriseConnectorIds, connectorJsonNodeReader);
+		final String documentation = connectorJsonNodeReader.getDocumentation();
+		if (documentation == null) {
 			sink.paragraph();
-			sink.rawText(SinkHelper.gitHubHyperlinkRef(connectorDirectory, "Source"));
+			sink.text(information);
 			sink.paragraph_();
+			summaryProducer.run();
+		} else {
+			try {
+				doxia.parse(
+					new StringReader(documentation),
+					"markdown",
+					new ConnectorDocumentationSink(sink, summaryProducer),
+					connectorId + ".md"
+				);
+			} catch (ParserNotFoundException | ParseException e) {
+				throw new MavenReportException("Could not parse the documentation of the connector " + connectorId, e);
+			}
 		}
-
-		// What the connector monitors, requires, etc.
-		sink.rawText(documentation.sections());
 
 		// Target
 		sink.section2();
@@ -339,6 +330,52 @@ public class ConnectorPageProducer {
 
 		// Close the writer
 		sink.close();
+	}
+
+	/**
+	 * Produces the summary of the connector: the connectors that supersede it, its tags and the link to its source.
+	 *
+	 * @param sink                    The sink used for generating content.
+	 * @param supersededMap           Map of superseded connectors.
+	 * @param enterpriseConnectorIds  List of IDs for enterprise connectors.
+	 * @param connectorJsonNodeReader The reader of the connector.
+	 */
+	private void produceSummaryContent(
+		final Sink sink,
+		final Map<String, List<String>> supersededMap,
+		final List<String> enterpriseConnectorIds,
+		final ConnectorJsonNodeReader connectorJsonNodeReader
+	) {
+		produceSupersedesContent(sink, supersededMap, connectorJsonNodeReader);
+
+		// Display the connector tags
+		final List<String> connectorTags = connectorJsonNodeReader.getTags();
+		sink.paragraph();
+		connectorTags
+			.stream()
+			.sorted(String.CASE_INSENSITIVE_ORDER)
+			.collect(Collectors.toCollection(LinkedHashSet::new))
+			.forEach(tag ->
+				sink.rawText(
+					SinkHelper.bootstrapLabel(
+						SinkHelper.hyperlinkRef(
+							String.format("%s/%s.html", Constants.TAG_SUBDIRECTORY_NAME, tag.toLowerCase().replace(" ", "-")),
+							tag
+						),
+						"metricshub-tag"
+					)
+				)
+			);
+		sink.paragraph_();
+
+		// The GitHub link will be generated only for community connectors
+		if (!enterpriseConnectorIds.contains(connectorId)) {
+			connectorDirectory = connectorJsonNodeReader.getRelativePath().replace("\\", "/");
+			// Add a link to the connector source.
+			sink.paragraph();
+			sink.rawText(SinkHelper.gitHubHyperlinkRef(connectorDirectory, "Source"));
+			sink.paragraph_();
+		}
 	}
 
 	/**

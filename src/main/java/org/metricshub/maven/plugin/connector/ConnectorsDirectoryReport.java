@@ -34,6 +34,8 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
+import org.apache.maven.doxia.Doxia;
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
@@ -87,6 +89,12 @@ public class ConnectorsDirectoryReport extends AbstractConnectorReport {
 	 * Format string to create a child path.
 	 */
 	private static final String CHILD_PATH_FORMAT = "%s/%s";
+
+	/**
+	 * Parses the Markdown documentation of the connectors.
+	 */
+	@Inject
+	private Doxia doxia;
 
 	@Override
 	protected void doReport() throws MavenReportException {
@@ -190,6 +198,7 @@ public class ConnectorsDirectoryReport extends AbstractConnectorReport {
 				.withConnectorId(connectorId)
 				.withConnector(connectorEntry.getValue())
 				.withLogger(logger)
+				.withDoxia(doxia)
 				.build()
 				.produce(sink, supersededMap, enterpriseConnectorIds);
 		}
