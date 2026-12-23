@@ -158,6 +158,22 @@
 			<scope>provided</scope>
 		</dependency>
 
+		<!-- @Inject, provided by Maven -->
+		<dependency>
+			<groupId>javax.inject</groupId>
+			<artifactId>javax.inject</artifactId>
+			<version>1</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- Markdown parser of Doxia, in the version of the other Doxia modules, which come with maven-reporting-impl -->
+		<dependency>
+			<groupId>org.apache.maven.doxia</groupId>
+			<artifactId>doxia-module-markdown</artifactId>
+			<version>2.0.0</version>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- Jackson -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>

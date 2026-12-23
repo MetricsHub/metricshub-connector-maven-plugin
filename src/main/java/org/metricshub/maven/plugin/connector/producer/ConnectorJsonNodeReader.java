@@ -113,6 +113,15 @@ public class ConnectorJsonNodeReader {
 	}
 
 	/**
+	 * Retrieves the Markdown documentation of the connector, if available.
+	 *
+	 * @return The contents of the Markdown file of the connector, or <code>null</code> if there is no such file.
+	 */
+	public String getDocumentation() {
+		return JsonNodeHelper.nonNullTextOrDefault(connector.get("documentation"), null);
+	}
+
+	/**
 	 * Retrieves the platforms property of the connector, if available.
 	 *
 	 * @return The platforms property as a Set, or the specified default value if not present.

@@ -214,7 +214,6 @@ assert htmlText.indexOf("This connector is not available for remote hosts") > - 
 
 // MIB2
 htmlText = new File(basedir, "target/site/connectors/mib2.html").text
-assert htmlText.indexOf('<h2 id="description"><a href="#description">Description</a></h2>') > - 1 : "MIB2: Page must indicate 'Description' as anchor in H2 element"
 assert htmlText.indexOf("This connector discovers the enclosure and Ethernet ports of a system equipped with an MIB-2 standard SNMP Agent.") > - 1 : "MIB2: Page must indicate a description"
 assert htmlText.indexOf('<h2 id="target"><a href="#target">Target</a></h2>') > - 1 : "MIB2: Page must indicate 'Target' as anchor in H2 element"
 assert htmlText.indexOf("Typical platform:") > - 1 : "MIB2: 'Typical platform:' must be present"
@@ -380,3 +379,19 @@ regexps.each { pattern ->
 
 def countContainer = (directoryHtmlText =~ /class="platform-tile-container"/).count
 assert countContainer == 1 : "Expected 1 platform-tile-container class, but found $countContainer"
+
+// Documentation in the Markdown file of the connector, short description in its YAML file
+htmlText = new File(basedir, "target/site/connectors/diskpart.html").text
+assert htmlText =~ /<meta name="description" content="Monitor Windows disks: &quot;software&quot; RAID &amp; volumes with DISKPART\."/ : "DiskPart: The short description must be the meta description of the page"
+assert htmlText.indexOf("<strong>software RAID volumes</strong>") > -1 : "DiskPart: Markdown must be rendered"
+assert htmlText.indexOf('<a href="winstoragespaces.html">Storage Spaces</a>') > -1 : "DiskPart: The links to the other connectors must lead to their page"
+assert htmlText.indexOf('<a href="winstoragespaces.html#metrics">its metrics</a>') > -1 : "DiskPart: The links to a section of another connector must keep the section"
+assert htmlText.indexOf('of <a href="platforms/microsoft-windows.html">Windows</a>') > -1 : "DiskPart: The links to the other pages must be kept"
+assert htmlText.indexOf('<h2 id="what-is-monitored">') > -1 : "DiskPart: The headings of the document must be sections of the page"
+assert htmlText.indexOf("Status &amp; <code>&lt;size&gt;</code>") > -1 : "DiskPart: Tables must be rendered, with their text escaped"
+assert htmlText.indexOf("diskpart /s {script}") > -1 : "DiskPart: Code blocks must be rendered"
+
+// No Markdown file
+htmlText = new File(basedir, "target/site/connectors/genbatterynt.html").text
+assert htmlText.indexOf("<p>This connector provides battery monitoring for Windows computers.</p>") > -1 : "GenBatteryNT: The information must be in the page"
+assert htmlText =~ /<meta name="description" content="This connector provides battery monitoring for Windows computers\."/ : "GenBatteryNT: The information must be the meta description of the page"

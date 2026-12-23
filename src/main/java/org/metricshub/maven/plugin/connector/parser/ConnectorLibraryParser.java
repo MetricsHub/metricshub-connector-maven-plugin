@@ -75,7 +75,15 @@ public class ConnectorLibraryParser {
 
 			if (fileNamePath != null) {
 				final String filename = fileNamePath.toString();
-				connectorsMap.put(filename.substring(0, filename.lastIndexOf('.')), connector);
+				final String connectorId = filename.substring(0, filename.lastIndexOf('.'));
+
+				// The documentation of MIB2.yaml is in MIB2.md
+				final Path documentation = file.resolveSibling(connectorId + ".md");
+				if (Files.isRegularFile(documentation)) {
+					((ObjectNode) connector).put("documentation", Files.readString(documentation));
+				}
+
+				connectorsMap.put(connectorId, connector);
 			}
 
 			return FileVisitResult.CONTINUE;
